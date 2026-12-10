@@ -1,0 +1,267 @@
+.kakebo-app {
+    --kb-bg: #ffffff;
+    --kb-surface: #f8f9fa;
+    --kb-border: #dce1e7;
+    --kb-text: #1e242b;
+    --kb-muted: #5c6672;
+    --kb-accent: #1d4ed8;
+    --kb-accent-hover: #1e40af;
+    --kb-income: #15803d;
+    --kb-expense: #b91c1c;
+    --kb-radius: 10px;
+
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: var(--kb-bg);
+    border: 1px solid var(--kb-border);
+    border-radius: var(--kb-radius);
+    color: var(--kb-text);
+    box-sizing: border-box;
+}
+
+.kakebo-app *,
+.kakebo-app *::before,
+.kakebo-app *::after {
+    box-sizing: border-box;
+}
+
+.kakebo-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--kb-border);
+}
+
+.kakebo-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.6rem;
+    line-height: 1.2;
+}
+
+.kakebo-subtitle {
+    margin: 0;
+    color: var(--kb-muted);
+    font-size: 0.95rem;
+}
+
+.kakebo-status {
+    font-size: 0.875rem;
+    color: var(--kb-muted);
+}
+
+.kakebo-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.kakebo-card {
+    padding: 1rem 1.25rem;
+    background: var(--kb-surface);
+    border: 1px solid var(--kb-border);
+    border-left-width: 4px;
+    border-radius: var(--kb-radius);
+}
+
+.kakebo-card--income {
+    border-left-color: var(--kb-income);
+}
+
+.kakebo-card--expense {
+    border-left-color: var(--kb-expense);
+}
+
+.kakebo-card--balance {
+    border-left-color: var(--kb-accent);
+}
+
+.kakebo-card__label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--kb-muted);
+    margin-bottom: 0.35rem;
+}
+
+.kakebo-card__value {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.kakebo-card--income .kakebo-card__value {
+    color: var(--kb-income);
+}
+
+.kakebo-card--expense .kakebo-card__value {
+    color: var(--kb-expense);
+}
+
+.kakebo-panel {
+    margin-bottom: 1.75rem;
+    padding: 1.25rem;
+    background: var(--kb-surface);
+    border: 1px solid var(--kb-border);
+    border-radius: var(--kb-radius);
+}
+
+.kakebo-panel__title {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+}
+
+.kakebo-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
+.kakebo-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.kakebo-field--wide {
+    grid-column: span 2;
+}
+
+.kakebo-field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.kakebo-field input,
+.kakebo-field select {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--kb-border);
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--kb-text);
+    font-size: 0.95rem;
+}
+
+.kakebo-field input:focus,
+.kakebo-field select:focus {
+    outline: 2px solid rgba(29, 78, 216, 0.25);
+    border-color: var(--kb-accent);
+}
+
+.kakebo-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.kakebo-btn {
+    min-height: 40px;
+    padding: 0.55rem 1.2rem;
+    background: var(--kb-accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kakebo-btn:hover {
+    background: var(--kb-accent-hover);
+}
+
+.kakebo-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.kakebo-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.kakebo-table th,
+.kakebo-table td {
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid var(--kb-border);
+    text-align: left;
+    font-size: 0.92rem;
+}
+
+.kakebo-table th {
+    background: #eef2f6;
+    font-weight: 600;
+}
+
+.kakebo-table .kakebo-num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.kakebo-empty {
+    text-align: center;
+    color: var(--kb-muted);
+    padding: 1.25rem;
+}
+
+.kakebo-notice {
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    border: 1px solid #f59e0b;
+    background: #fffbeb;
+    color: #78350f;
+}
+
+.kakebo-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.kakebo-cat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    background: #ffffff;
+    border: 1px solid var(--kb-border, #e2e8f0);
+    border-radius: 8px;
+}
+
+.kakebo-cat-item span {
+    font-size: 0.82rem;
+    color: var(--kb-muted, #64748b);
+}
+
+.kakebo-cat-item strong {
+    font-size: 1.05rem;
+    color: var(--kb-text, #0f172a);
+}
+
+@media (max-width: 640px) {
+    .kakebo-app {
+        margin: 1rem 0.5rem;
+        padding: 1rem;
+    }
+
+    .kakebo-field--wide {
+        grid-column: span 1;
+    }
+
+    .kakebo-actions {
+        justify-content: stretch;
+    }
+
+    .kakebo-btn {
+        width: 100%;
+    }
+}
