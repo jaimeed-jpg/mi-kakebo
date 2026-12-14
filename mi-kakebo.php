@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Mi Kakebo
- * Description: Registro personal de ingresos, gastos por categorías y reflexión mensual al estilo Kakebo desde el frontend.
+ * Description: Personal income and expense tracking by category with monthly Kakebo-style reflection, rendered on the frontend.
  * Version: 0.2.0
  * Author: Jaime Alvarez
  * Text Domain: mi-kakebo
@@ -19,11 +19,11 @@ register_activation_hook( __FILE__, 'mi_kakebo_create_table' );
 
 function mi_kakebo_get_category_labels() {
     return array(
-        'survival'    => 'Supervivencia',
-        'optional'    => 'Ocio / Opcionales',
-        'culture'     => 'Cultura',
-        'extra'       => 'Extras / Imprevistos',
-        'income_main' => 'Ingreso principal',
+        'survival'    => 'Survival',
+        'optional'    => 'Leisure / Optional',
+        'culture'     => 'Culture',
+        'extra'       => 'Extras / Unforeseen',
+        'income_main' => 'Main income',
     );
 }
 
@@ -61,7 +61,7 @@ function mi_kakebo_build_month_payload( $user_id, $raw_month ) {
     );
 
     if ( false === $rows ) {
-        return new WP_Error( 'db_error', 'Error al consultar movimientos', array( 'status' => 500 ) );
+        return new WP_Error( 'db_error', 'Could not load entries', array( 'status' => 500 ) );
     }
 
     $category_labels = mi_kakebo_get_category_labels();
@@ -188,7 +188,7 @@ add_action( 'wp_enqueue_scripts', 'mi_kakebo_enqueue_public_assets' );
 function mi_kakebo_shortcode_handler() {
     if ( ! is_user_logged_in() ) {
         $login_url = wp_login_url( get_permalink() );
-        return '<div class="kakebo-notice"><p>Debes <a href="' . esc_url( $login_url ) . '">iniciar sesión</a> para usar tu Kakebo personal.</p></div>';
+        return '<div class="kakebo-notice"><p>You need to <a href="' . esc_url( $login_url ) . '">log in</a> to use your personal Kakebo.</p></div>';
     }
 
     ob_start();
@@ -224,7 +224,7 @@ function mi_kakebo_rest_can_access_user_data() {
     if ( ! is_user_logged_in() ) {
         return new WP_Error(
             'rest_forbidden',
-            'Debes iniciar sesión para consultar tus movimientos.',
+            'You must be logged in to view your entries.',
             array( 'status' => 401 )
         );
     }
@@ -246,7 +246,7 @@ function mi_kakebo_add_entry() {
     check_ajax_referer( 'mi_kakebo_nonce', 'nonce' );
 
     if ( ! is_user_logged_in() ) {
-        wp_send_json_error( array( 'message' => 'No autorizado' ), 403 );
+        wp_send_json_error( array( 'message' => 'Not authorized' ), 403 );
     }
 
     global $wpdb;
@@ -266,7 +266,7 @@ function mi_kakebo_add_entry() {
         ! in_array( $category, $allowed_categories, true ) ||
         $amount <= 0
     ) {
-        wp_send_json_error( array( 'message' => 'Datos inválidos' ), 400 );
+        wp_send_json_error( array( 'message' => 'Invalid data' ), 400 );
     }
 
     $inserted = $wpdb->insert(
@@ -283,7 +283,7 @@ function mi_kakebo_add_entry() {
     );
 
     if ( false === $inserted ) {
-        wp_send_json_error( array( 'message' => 'Error al guardar' ), 500 );
+        wp_send_json_error( array( 'message' => 'Could not save the entry' ), 500 );
     }
 
     wp_send_json_success( array( 'id' => $wpdb->insert_id ) );
@@ -294,7 +294,7 @@ function mi_kakebo_get_entries() {
     check_ajax_referer( 'mi_kakebo_nonce', 'nonce' );
 
     if ( ! is_user_logged_in() ) {
-        wp_send_json_error( array( 'message' => 'No autorizado' ), 403 );
+        wp_send_json_error( array( 'message' => 'Not authorized' ), 403 );
     }
 
     $raw_month = isset( $_POST['month'] ) ? sanitize_text_field( wp_unslash( $_POST['month'] ) ) : '';
@@ -313,7 +313,7 @@ function mi_kakebo_delete_entry() {
     check_ajax_referer( 'mi_kakebo_nonce', 'nonce' );
 
     if ( ! is_user_logged_in() ) {
-        wp_send_json_error( array( 'message' => 'No autorizado' ), 403 );
+        wp_send_json_error( array( 'message' => 'Not authorized' ), 403 );
     }
 
     global $wpdb;
@@ -322,7 +322,7 @@ function mi_kakebo_delete_entry() {
     $entry_id   = isset( $_POST['entry_id'] ) ? absint( $_POST['entry_id'] ) : 0;
 
     if ( $entry_id <= 0 ) {
-        wp_send_json_error( array( 'message' => 'ID inválido' ), 400 );
+        wp_send_json_error( array( 'message' => 'Invalid ID' ), 400 );
     }
 
     $deleted = $wpdb->delete(
@@ -335,11 +335,11 @@ function mi_kakebo_delete_entry() {
     );
 
     if ( false === $deleted ) {
-        wp_send_json_error( array( 'message' => 'Error al eliminar' ), 500 );
+        wp_send_json_error( array( 'message' => 'Could not delete the entry' ), 500 );
     }
 
     if ( 0 === $deleted ) {
-        wp_send_json_error( array( 'message' => 'Registro no encontrado' ), 404 );
+        wp_send_json_error( array( 'message' => 'Entry not found' ), 404 );
     }
 
     wp_send_json_success( array( 'deleted_id' => $entry_id ) );
@@ -350,7 +350,7 @@ function mi_kakebo_save_goal() {
     check_ajax_referer( 'mi_kakebo_nonce', 'nonce' );
 
     if ( ! is_user_logged_in() ) {
-        wp_send_json_error( array( 'message' => 'No autorizado' ), 403 );
+        wp_send_json_error( array( 'message' => 'Not authorized' ), 403 );
     }
 
     global $wpdb;
@@ -364,7 +364,7 @@ function mi_kakebo_save_goal() {
     $raw_month = mi_kakebo_normalize_month( $raw_month );
 
     if ( $savings_goal < 0 ) {
-        wp_send_json_error( array( 'message' => 'La meta de ahorro no puede ser negativa' ), 400 );
+        wp_send_json_error( array( 'message' => 'The savings goal cannot be negative' ), 400 );
     }
 
     $existing_id = $wpdb->get_var(
@@ -408,12 +408,12 @@ function mi_kakebo_save_goal() {
     }
 
     if ( false === $saved ) {
-        wp_send_json_error( array( 'message' => 'Error al guardar la meta y reflexión' ), 500 );
+        wp_send_json_error( array( 'message' => 'Could not save the goal and reflection' ), 500 );
     }
 
     wp_send_json_success(
         array(
-            'message' => 'Meta y reflexión guardadas.',
+            'message' => 'Goal and reflection saved.',
             'month'   => $raw_month,
         )
     );

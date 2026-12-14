@@ -7,11 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusEl = document.getElementById('kakebo-status');
 
     const fallbackCategoryLabels = {
-        survival: 'Supervivencia',
-        optional: 'Ocio / Opcionales',
-        culture: 'Cultura',
-        extra: 'Extras / Imprevistos',
-        income_main: 'Ingreso principal',
+        survival: 'Survival',
+        optional: 'Leisure / Optional',
+        culture: 'Culture',
+        extra: 'Extras / Unforeseen',
+        income_main: 'Main income',
     };
 
     function getLocalDateString(date = new Date()) {
@@ -118,11 +118,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const cleanDiff = String(goal.differenceFormatted || '$0.00').replace(/^-/, '');
 
             if (goalNum <= 0) {
-                goalStatusEl.textContent = 'Sin meta definida';
+                goalStatusEl.textContent = 'No goal set';
             } else if (goal.goalReached) {
-                goalStatusEl.textContent = `Meta ${goal.savingsGoalFormatted} alcanzada (${cleanDiff} de margen)`;
+                goalStatusEl.textContent = `Goal ${goal.savingsGoalFormatted} reached (${cleanDiff} left over)`;
             } else {
-                goalStatusEl.textContent = `Meta ${goal.savingsGoalFormatted} · Faltan ${cleanDiff}`;
+                goalStatusEl.textContent = `Goal ${goal.savingsGoalFormatted} · ${cleanDiff} to go`;
             }
         }
     }
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tbody.innerHTML = '';
 
         if (!entries.length) {
-            tbody.innerHTML = '<tr><td colspan="6" class="kakebo-empty">No hay movimientos registrados para este mes.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="kakebo-empty">No entries recorded for this month.</td></tr>';
             return;
         }
 
@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${escapeHtml(item.entry_date)}</td>
-                <td>${item.entry_type === 'income' ? 'Ingreso' : 'Gasto'}</td>
+                <td>${item.entry_type === 'income' ? 'Income' : 'Expense'}</td>
                 <td>${escapeHtml(getCategoryLabel(item))}</td>
                 <td>${escapeHtml(item.note)}</td>
                 <td class="kakebo-num">${escapeHtml(item.amount_formatted)}</td>
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         class="kakebo-delete-btn"
                         data-id="${Number(item.id)}"
                     >
-                        Eliminar
+                        Delete
                     </button>
                 </td>
             `;
@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json();
 
             if (!res.ok) {
-                setStatus(data?.message || 'No se pudieron cargar los movimientos.', true);
+                setStatus(data?.message || 'Could not load entries.', true);
                 return;
             }
 
@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
             renderGoal(data.goal);
             setStatus('');
         } catch (err) {
-            setStatus('Error de red al cargar movimientos.', true);
+            setStatus('Network error while loading entries.', true);
         }
     }
 
@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (submitBtn) {
                 submitBtn.disabled = true;
             }
-            setStatus('Guardando movimiento...');
+            setStatus('Saving entry...');
 
             try {
                 const res = await fetch(miKakeboConfig.ajaxUrl, {
@@ -230,12 +230,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         dateInput.value = getLocalDateString();
                     }
                     await loadEntries();
-                    setStatus('Movimiento guardado.');
+                    setStatus('Entry saved.');
                 } else {
-                    setStatus(data.data?.message || 'No se pudo guardar el movimiento.', true);
+                    setStatus(data.data?.message || 'Could not save the entry.', true);
                 }
             } catch (err) {
-                setStatus('Error de red al guardar.', true);
+                setStatus('Network error while saving.', true);
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (submitBtn) {
                 submitBtn.disabled = true;
             }
-            setStatus('Guardando meta y reflexión...');
+            setStatus('Saving goal and reflection...');
 
             try {
                 const res = await fetch(miKakeboConfig.ajaxUrl, {
@@ -274,12 +274,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (data.success) {
                     await loadEntries();
-                    setStatus(data.data?.message || 'Meta y reflexión guardadas.');
+                    setStatus(data.data?.message || 'Goal and reflection saved.');
                 } else {
-                    setStatus(data.data?.message || 'No se pudo guardar la meta.', true);
+                    setStatus(data.data?.message || 'Could not save the goal.', true);
                 }
             } catch (err) {
-                setStatus('Error de red al guardar meta y reflexión.', true);
+                setStatus('Network error while saving goal and reflection.', true);
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -304,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             btn.disabled = true;
-            setStatus('Eliminando movimiento...');
+            setStatus('Deleting entry...');
 
             try {
                 const res = await fetch(miKakeboConfig.ajaxUrl, {
@@ -316,14 +316,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (data.success) {
                     await loadEntries();
-                    setStatus('Movimiento eliminado.');
+                    setStatus('Entry deleted.');
                 } else {
                     btn.disabled = false;
-                    setStatus(data.data?.message || 'No se pudo eliminar.', true);
+                    setStatus(data.data?.message || 'Could not delete the entry.', true);
                 }
             } catch (err) {
                 btn.disabled = false;
-                setStatus('Error de red al eliminar.', true);
+                setStatus('Network error while deleting.', true);
             }
         });
     }
