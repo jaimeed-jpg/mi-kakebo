@@ -9,42 +9,42 @@ $current_month = current_time( 'Y-m' );
 <div class="kakebo-app">
     <header class="kakebo-header">
         <div>
-            <h2 class="kakebo-title">My Kakebo</h2>
+            <h2 class="kakebo-title">Mi Kakebo</h2>
             <p class="kakebo-subtitle">
-                Daily record of income and expenses for <?php echo esc_html( $current_user->display_name ); ?>
+                Registro diario de ingresos y gastos de <?php echo esc_html( $current_user->display_name ); ?>
             </p>
         </div>
         <span id="kakebo-status" class="kakebo-status" aria-live="polite"></span>
     </header>
 
-    <section class="kakebo-summary" aria-label="Entry summary">
+    <section class="kakebo-summary" aria-label="Resumen de movimientos">
         <article class="kakebo-card kakebo-card--income">
-            <span class="kakebo-card__label">Income</span>
+            <span class="kakebo-card__label">Ingresos</span>
             <strong id="kakebo-total-income" class="kakebo-card__value">$0.00</strong>
         </article>
 
         <article class="kakebo-card kakebo-card--expense">
-            <span class="kakebo-card__label">Expenses</span>
+            <span class="kakebo-card__label">Gastos</span>
             <strong id="kakebo-total-expense" class="kakebo-card__value">$0.00</strong>
         </article>
 
         <article class="kakebo-card kakebo-card--balance">
-            <span class="kakebo-card__label">Available balance</span>
+            <span class="kakebo-card__label">Saldo disponible</span>
             <strong id="kakebo-balance" class="kakebo-card__value">$0.00</strong>
         </article>
     </section>
 
-    <section class="kakebo-categories" aria-label="Expenses by Kakebo category">
+    <section class="kakebo-categories" aria-label="Gastos por categoría Kakebo">
         <div class="kakebo-cat-item">
-            <span>Survival</span>
+            <span>Supervivencia</span>
             <strong id="kakebo-cat-survival">$0.00</strong>
         </div>
         <div class="kakebo-cat-item">
-            <span>Leisure / Optional</span>
+            <span>Ocio / Opcionales</span>
             <strong id="kakebo-cat-optional">$0.00</strong>
         </div>
         <div class="kakebo-cat-item">
-            <span>Culture</span>
+            <span>Cultura</span>
             <strong id="kakebo-cat-culture">$0.00</strong>
         </div>
         <div class="kakebo-cat-item">
@@ -53,31 +53,31 @@ $current_month = current_time( 'Y-m' );
         </div>
     </section>
 
-    <section class="kakebo-panel" aria-label="New entry">
-        <h3 class="kakebo-panel__title">Add entry</h3>
+    <section class="kakebo-panel" aria-label="Nuevo movimiento">
+        <h3 class="kakebo-panel__title">Registrar movimiento</h3>
 
         <form id="kakebo-entry-form" class="kakebo-form">
             <div class="kakebo-field">
-                <label for="kakebo-type">Type</label>
+                <label for="kakebo-type">Tipo</label>
                 <select id="kakebo-type" name="entry_type" required>
-                    <option value="expense">Expense</option>
-                    <option value="income">Income</option>
+                    <option value="expense">Gasto</option>
+                    <option value="income">Ingreso</option>
                 </select>
             </div>
 
             <div class="kakebo-field">
-                <label for="kakebo-category">Kakebo category</label>
+                <label for="kakebo-category">Categoría Kakebo</label>
                 <select id="kakebo-category" name="category" required>
-                    <option value="survival">Survival (home, food, health)</option>
-                    <option value="optional">Leisure / Optional</option>
-                    <option value="culture">Culture (books, courses, training)</option>
-                    <option value="extra">Extras / Unforeseen</option>
-                    <option value="income_main">Main income</option>
+                    <option value="survival">Supervivencia (hogar, comida, salud)</option>
+                    <option value="optional">Ocio / Opcionales</option>
+                    <option value="culture">Cultura (libros, cursos, formación)</option>
+                    <option value="extra">Extras / Imprevistos</option>
+                    <option value="income_main">Ingreso principal</option>
                 </select>
             </div>
 
             <div class="kakebo-field">
-                <label for="kakebo-amount">Amount</label>
+                <label for="kakebo-amount">Monto</label>
                 <input
                     type="number"
                     id="kakebo-amount"
@@ -90,7 +90,7 @@ $current_month = current_time( 'Y-m' );
             </div>
 
             <div class="kakebo-field">
-                <label for="kakebo-date">Date</label>
+                <label for="kakebo-date">Fecha</label>
                 <input
                     type="date"
                     id="kakebo-date"
@@ -100,30 +100,30 @@ $current_month = current_time( 'Y-m' );
             </div>
 
             <div class="kakebo-field kakebo-field--wide">
-                <label for="kakebo-note">Description or note</label>
+                <label for="kakebo-note">Concepto o nota</label>
                 <input
                     type="text"
                     id="kakebo-note"
                     name="note"
                     maxlength="255"
-                    placeholder="E.g. Weekly groceries, transport, book..."
+                    placeholder="Ej. Mercado semanal, transporte, libro..."
                 >
             </div>
 
             <div class="kakebo-actions">
                 <button type="submit" id="kakebo-submit-btn" class="kakebo-btn">
-                    Save entry
+                    Guardar registro
                 </button>
             </div>
         </form>
     </section>
 
-    <section class="kakebo-panel" aria-label="Entry history">
+    <section class="kakebo-panel" aria-label="Historial de movimientos">
         <div class="kakebo-panel__header">
-            <h3 class="kakebo-panel__title">Recorded entries</h3>
+            <h3 class="kakebo-panel__title">Movimientos registrados</h3>
 
             <div class="kakebo-filter">
-                <label for="kakebo-month-filter">Month:</label>
+                <label for="kakebo-month-filter">Mes:</label>
                 <input
                     type="month"
                     id="kakebo-month-filter"
@@ -137,20 +137,58 @@ $current_month = current_time( 'Y-m' );
             <table class="kakebo-table">
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Type</th>
-                        <th>Category</th>
-                        <th>Note</th>
-                        <th class="kakebo-num">Amount</th>
-                        <th>Actions</th>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Categoría</th>
+                        <th>Nota</th>
+                        <th class="kakebo-num">Monto</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="kakebo-entries-body">
                     <tr>
-                        <td colspan="6" class="kakebo-empty">Loading entries...</td>
+                        <td colspan="6" class="kakebo-empty">Cargando movimientos...</td>
                     </tr>
                 </tbody>
             </table>
         </div>
+    </section>
+
+    <section class="kakebo-panel" aria-label="Meta y reflexión mensual">
+        <div class="kakebo-panel__header">
+            <h3 class="kakebo-panel__title">Meta de ahorro y reflexión mensual</h3>
+            <span id="kakebo-goal-status" class="kakebo-goal-status">$0.00 de meta</span>
+        </div>
+
+        <form id="kakebo-goal-form" class="kakebo-form">
+            <div class="kakebo-field">
+                <label for="kakebo-savings-goal">Meta de ahorro del mes</label>
+                <input
+                    type="number"
+                    id="kakebo-savings-goal"
+                    name="savings_goal"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                >
+            </div>
+
+            <div class="kakebo-field kakebo-field--wide">
+                <label for="kakebo-reflection-note">Reflexión mensual (¿qué funcionó, qué ajustarías?)</label>
+                <textarea
+                    id="kakebo-reflection-note"
+                    name="reflection_note"
+                    rows="3"
+                    maxlength="2000"
+                    placeholder="Ej. Controlé bien los gastos de ocio, pero debo planificar mejor los extras..."
+                ></textarea>
+            </div>
+
+            <div class="kakebo-actions">
+                <button type="submit" id="kakebo-goal-submit-btn" class="kakebo-btn">
+                    Guardar meta y reflexión
+                </button>
+            </div>
+        </form>
     </section>
 </div>
