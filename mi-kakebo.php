@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Mi Kakebo
  * Description: Personal income and expense tracking by category with monthly Kakebo-style reflection, rendered on the frontend.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Author: Jaime Alvarez
  * Text Domain: mi-kakebo
  */
@@ -11,11 +11,31 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+define( 'MI_KAKEBO_VERSION', '0.3.0' );
 define( 'MI_KAKEBO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MI_KAKEBO_URL', plugin_dir_url( __FILE__ ) );
 
 require_once MI_KAKEBO_PATH . 'includes/db.php';
-register_activation_hook( __FILE__, 'mi_kakebo_create_table' );
+
+function mi_kakebo_activate() {
+    mi_kakebo_create_table();
+    update_option( 'mi_kakebo_version', MI_KAKEBO_VERSION );
+}
+register_activation_hook( __FILE__, 'mi_kakebo_activate' );
+
+/**
+ * Runs the table installer again when the plugin files are updated, so new
+ * tables and columns are created without requiring a manual reactivation.
+ */
+function mi_kakebo_maybe_upgrade() {
+    if ( MI_KAKEBO_VERSION === get_option( 'mi_kakebo_version' ) ) {
+        return;
+    }
+
+    mi_kakebo_create_table();
+    update_option( 'mi_kakebo_version', MI_KAKEBO_VERSION );
+}
+add_action( 'plugins_loaded', 'mi_kakebo_maybe_upgrade' );
 
 function mi_kakebo_get_category_labels() {
     return array(
@@ -154,8 +174,8 @@ function mi_kakebo_enqueue_public_assets() {
     $css_path = MI_KAKEBO_PATH . 'assets/css/kakebo.css';
     $js_path  = MI_KAKEBO_PATH . 'assets/js/kakebo.js';
 
-    $css_ver = file_exists( $css_path ) ? (string) filemtime( $css_path ) : '0.2.0';
-    $js_ver  = file_exists( $js_path ) ? (string) filemtime( $js_path ) : '0.2.0';
+    $css_ver = file_exists( $css_path ) ? (string) filemtime( $css_path ) : MI_KAKEBO_VERSION;
+    $js_ver  = file_exists( $js_path ) ? (string) filemtime( $js_path ) : MI_KAKEBO_VERSION;
 
     wp_enqueue_style(
         'mi-kakebo-css',

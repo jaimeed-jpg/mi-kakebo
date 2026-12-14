@@ -55,9 +55,9 @@ On activation, the plugin creates the database tables
 `{prefix}kakebo_entries` (income and expense records) and
 `{prefix}kakebo_monthly_goals` (savings goal and reflection per month).
 
-> **Updating from an earlier version?** The tables are created by the
-> activation hook, so deactivate and reactivate the plugin once after
-> updating to make sure the new `kakebo_monthly_goals` table exists.
+> **Updating from an earlier version?** The plugin stores its version in the
+> `mi_kakebo_version` option and re-runs the schema installer on the first
+> request after an update, so new tables are created without reactivating.
 
 ## Usage
 
