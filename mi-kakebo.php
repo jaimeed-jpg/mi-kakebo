@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Mi Kakebo
  * Description: Personal income and expense tracking by category with monthly Kakebo-style reflection, rendered on the frontend.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Author: Jaime Alvarez
  * Text Domain: mi-kakebo
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'MI_KAKEBO_VERSION', '0.3.0' );
+define( 'MI_KAKEBO_VERSION', '0.4.0' );
 define( 'MI_KAKEBO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MI_KAKEBO_URL', plugin_dir_url( __FILE__ ) );
 
