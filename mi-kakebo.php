@@ -196,8 +196,6 @@ function mi_kakebo_enqueue_public_assets() {
         'mi-kakebo-js',
         'miKakeboConfig',
         array(
-            'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
-            'nonce'     => wp_create_nonce( 'mi_kakebo_nonce' ),
             'restUrl'   => esc_url_raw( rest_url( 'mi-kakebo/v1' ) ),
             'restNonce' => wp_create_nonce( 'wp_rest' ),
         )
@@ -222,17 +220,108 @@ function mi_kakebo_register_rest_routes() {
         'mi-kakebo/v1',
         '/entries',
         array(
-            'methods'             => WP_REST_Server::READABLE,
-            'callback'            => 'mi_kakebo_rest_get_entries',
+            array(
+                'methods'             => WP_REST_Server::READABLE,
+                'callback'            => 'mi_kakebo_rest_get_entries',
+                'permission_callback' => 'mi_kakebo_rest_can_access_user_data',
+                'args'                => array(
+                    'month' => array(
+                        'required'          => false,
+                        'default'           => current_time( 'Y-m' ),
+                        'sanitize_callback' => 'sanitize_text_field',
+                        'validate_callback' => function ( $param ) {
+                            return is_string( $param ) && preg_match( '/^\d{4}-(0[1-9]|1[0-2])$/', $param );
+                        },
+                    ),
+                ),
+            ),
+            array(
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => 'mi_kakebo_rest_add_entry',
+                'permission_callback' => 'mi_kakebo_rest_can_access_user_data',
+                'args'                => array(
+                    'entry_type' => array(
+                        'required'          => true,
+                        'sanitize_callback' => 'sanitize_text_field',
+                        'validate_callback' => function ( $param ) {
+                            return in_array( $param, array( 'income', 'expense' ), true );
+                        },
+                    ),
+                    'category'   => array(
+                        'required'          => true,
+                        'sanitize_callback' => 'sanitize_key',
+                        'validate_callback' => function ( $param ) {
+                            return array_key_exists( $param, mi_kakebo_get_category_labels() );
+                        },
+                    ),
+                    'amount'     => array(
+                        'required'          => true,
+                        'validate_callback' => function ( $param ) {
+                            return is_numeric( $param ) && floatval( $param ) > 0;
+                        },
+                    ),
+                    'entry_date' => array(
+                        'required'          => false,
+                        'default'           => current_time( 'Y-m-d' ),
+                        'sanitize_callback' => 'sanitize_text_field',
+                        'validate_callback' => function ( $param ) {
+                            return is_string( $param ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $param );
+                        },
+                    ),
+                    'note'       => array(
+                        'required'          => false,
+                        'default'           => '',
+                        'sanitize_callback' => 'sanitize_text_field',
+                    ),
+                ),
+            ),
+        )
+    );
+
+    register_rest_route(
+        'mi-kakebo/v1',
+        '/entries/(?P<id>\d+)',
+        array(
+            'methods'             => WP_REST_Server::DELETABLE,
+            'callback'            => 'mi_kakebo_rest_delete_entry',
             'permission_callback' => 'mi_kakebo_rest_can_access_user_data',
             'args'                => array(
-                'month' => array(
+                'id' => array(
+                    'required'          => true,
+                    'validate_callback' => function ( $param ) {
+                        return is_numeric( $param ) && (int) $param > 0;
+                    },
+                ),
+            ),
+        )
+    );
+
+    register_rest_route(
+        'mi-kakebo/v1',
+        '/goal',
+        array(
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => 'mi_kakebo_rest_save_goal',
+            'permission_callback' => 'mi_kakebo_rest_can_access_user_data',
+            'args'                => array(
+                'month'           => array(
                     'required'          => false,
                     'default'           => current_time( 'Y-m' ),
                     'sanitize_callback' => 'sanitize_text_field',
                     'validate_callback' => function ( $param ) {
                         return is_string( $param ) && preg_match( '/^\d{4}-(0[1-9]|1[0-2])$/', $param );
                     },
+                ),
+                'savings_goal'    => array(
+                    'required'          => true,
+                    'validate_callback' => function ( $param ) {
+                        return is_numeric( $param ) && floatval( $param ) >= 0;
+                    },
+                ),
+                'reflection_note' => array(
+                    'required'          => false,
+                    'default'           => '',
+                    'sanitize_callback' => 'sanitize_textarea_field',
                 ),
             ),
         )
@@ -262,88 +351,41 @@ function mi_kakebo_rest_get_entries( WP_REST_Request $request ) {
     return new WP_REST_Response( $payload, 200 );
 }
 
-function mi_kakebo_add_entry() {
-    check_ajax_referer( 'mi_kakebo_nonce', 'nonce' );
-
-    if ( ! is_user_logged_in() ) {
-        wp_send_json_error( array( 'message' => 'Not authorized' ), 403 );
-    }
-
+function mi_kakebo_rest_add_entry( WP_REST_Request $request ) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'kakebo_entries';
-
-    $entry_type = sanitize_text_field( wp_unslash( $_POST['entry_type'] ?? 'expense' ) );
-    $category   = sanitize_key( wp_unslash( $_POST['category'] ?? 'survival' ) );
-    $amount     = floatval( $_POST['amount'] ?? 0 );
-    $entry_date = sanitize_text_field( wp_unslash( $_POST['entry_date'] ?? current_time( 'Y-m-d' ) ) );
-    $note       = sanitize_text_field( wp_unslash( $_POST['note'] ?? '' ) );
-
-    $allowed_types      = array( 'income', 'expense' );
-    $allowed_categories = array_keys( mi_kakebo_get_category_labels() );
-
-    if (
-        ! in_array( $entry_type, $allowed_types, true ) ||
-        ! in_array( $category, $allowed_categories, true ) ||
-        $amount <= 0
-    ) {
-        wp_send_json_error( array( 'message' => 'Invalid data' ), 400 );
-    }
 
     $inserted = $wpdb->insert(
         $table_name,
         array(
             'user_id'    => get_current_user_id(),
-            'entry_type' => $entry_type,
-            'category'   => $category,
-            'amount'     => $amount,
-            'entry_date' => $entry_date,
-            'note'       => $note,
+            'entry_type' => $request->get_param( 'entry_type' ),
+            'category'   => $request->get_param( 'category' ),
+            'amount'     => floatval( $request->get_param( 'amount' ) ),
+            'entry_date' => $request->get_param( 'entry_date' ),
+            'note'       => $request->get_param( 'note' ),
         ),
         array( '%d', '%s', '%s', '%f', '%s', '%s' )
     );
 
     if ( false === $inserted ) {
-        wp_send_json_error( array( 'message' => 'Could not save the entry' ), 500 );
+        return new WP_Error( 'db_error', 'Could not save the entry.', array( 'status' => 500 ) );
     }
 
-    wp_send_json_success( array( 'id' => $wpdb->insert_id ) );
+    return new WP_REST_Response(
+        array(
+            'id'      => (int) $wpdb->insert_id,
+            'message' => 'Entry saved.',
+        ),
+        201
+    );
 }
-add_action( 'wp_ajax_mi_kakebo_add_entry', 'mi_kakebo_add_entry' );
 
-function mi_kakebo_get_entries() {
-    check_ajax_referer( 'mi_kakebo_nonce', 'nonce' );
-
-    if ( ! is_user_logged_in() ) {
-        wp_send_json_error( array( 'message' => 'Not authorized' ), 403 );
-    }
-
-    $raw_month = isset( $_POST['month'] ) ? sanitize_text_field( wp_unslash( $_POST['month'] ) ) : '';
-    $payload   = mi_kakebo_build_month_payload( get_current_user_id(), $raw_month );
-
-    if ( is_wp_error( $payload ) ) {
-        $status = (int) ( $payload->get_error_data()['status'] ?? 500 );
-        wp_send_json_error( array( 'message' => $payload->get_error_message() ), $status );
-    }
-
-    wp_send_json_success( $payload );
-}
-add_action( 'wp_ajax_mi_kakebo_get_entries', 'mi_kakebo_get_entries' );
-
-function mi_kakebo_delete_entry() {
-    check_ajax_referer( 'mi_kakebo_nonce', 'nonce' );
-
-    if ( ! is_user_logged_in() ) {
-        wp_send_json_error( array( 'message' => 'Not authorized' ), 403 );
-    }
-
+function mi_kakebo_rest_delete_entry( WP_REST_Request $request ) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'kakebo_entries';
     $user_id    = get_current_user_id();
-    $entry_id   = isset( $_POST['entry_id'] ) ? absint( $_POST['entry_id'] ) : 0;
-
-    if ( $entry_id <= 0 ) {
-        wp_send_json_error( array( 'message' => 'Invalid ID' ), 400 );
-    }
+    $entry_id   = (int) $request->get_param( 'id' );
 
     $deleted = $wpdb->delete(
         $table_name,
@@ -355,37 +397,30 @@ function mi_kakebo_delete_entry() {
     );
 
     if ( false === $deleted ) {
-        wp_send_json_error( array( 'message' => 'Could not delete the entry' ), 500 );
+        return new WP_Error( 'db_error', 'Could not delete the entry.', array( 'status' => 500 ) );
     }
 
     if ( 0 === $deleted ) {
-        wp_send_json_error( array( 'message' => 'Entry not found' ), 404 );
+        return new WP_Error( 'not_found', 'Entry not found.', array( 'status' => 404 ) );
     }
 
-    wp_send_json_success( array( 'deleted_id' => $entry_id ) );
+    return new WP_REST_Response(
+        array(
+            'deleted_id' => $entry_id,
+            'message'    => 'Entry deleted.',
+        ),
+        200
+    );
 }
-add_action( 'wp_ajax_mi_kakebo_delete_entry', 'mi_kakebo_delete_entry' );
 
-function mi_kakebo_save_goal() {
-    check_ajax_referer( 'mi_kakebo_nonce', 'nonce' );
-
-    if ( ! is_user_logged_in() ) {
-        wp_send_json_error( array( 'message' => 'Not authorized' ), 403 );
-    }
-
+function mi_kakebo_rest_save_goal( WP_REST_Request $request ) {
     global $wpdb;
     $goals_table = $wpdb->prefix . 'kakebo_monthly_goals';
     $user_id     = get_current_user_id();
 
-    $raw_month       = isset( $_POST['month'] ) ? sanitize_text_field( wp_unslash( $_POST['month'] ) ) : '';
-    $savings_goal    = isset( $_POST['savings_goal'] ) ? floatval( $_POST['savings_goal'] ) : 0.0;
-    $reflection_note = isset( $_POST['reflection_note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['reflection_note'] ) ) : '';
-
-    $raw_month = mi_kakebo_normalize_month( $raw_month );
-
-    if ( $savings_goal < 0 ) {
-        wp_send_json_error( array( 'message' => 'The savings goal cannot be negative' ), 400 );
-    }
+    $raw_month       = mi_kakebo_normalize_month( $request->get_param( 'month' ) );
+    $savings_goal    = floatval( $request->get_param( 'savings_goal' ) );
+    $reflection_note = $request->get_param( 'reflection_note' );
 
     $existing_id = $wpdb->get_var(
         $wpdb->prepare(
@@ -428,14 +463,14 @@ function mi_kakebo_save_goal() {
     }
 
     if ( false === $saved ) {
-        wp_send_json_error( array( 'message' => 'Could not save the goal and reflection' ), 500 );
+        return new WP_Error( 'db_error', 'Could not save the goal and reflection.', array( 'status' => 500 ) );
     }
 
-    wp_send_json_success(
+    return new WP_REST_Response(
         array(
             'message' => 'Goal and reflection saved.',
             'month'   => $raw_month,
-        )
+        ),
+        200
     );
 }
-add_action( 'wp_ajax_mi_kakebo_save_goal', 'mi_kakebo_save_goal' );

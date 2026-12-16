@@ -206,22 +206,33 @@ document.addEventListener('DOMContentLoaded', () => {
             const submitBtn = document.getElementById('kakebo-submit-btn');
             const formData = new FormData(form);
             const submittedDate = String(formData.get('entry_date') || '');
-            formData.append('action', 'mi_kakebo_add_entry');
-            formData.append('nonce', miKakeboConfig.nonce);
+
+            const payload = {
+                entry_type: String(formData.get('entry_type') || 'expense'),
+                category: String(formData.get('category') || 'survival'),
+                amount: Number(formData.get('amount') || 0),
+                entry_date: submittedDate,
+                note: String(formData.get('note') || ''),
+            };
 
             if (submitBtn) {
                 submitBtn.disabled = true;
             }
-            setStatus('Saving entry...');
+            setStatus('Guardando movimiento...');
 
             try {
-                const res = await fetch(miKakeboConfig.ajaxUrl, {
+                const res = await fetch(`${miKakeboConfig.restUrl}/entries`, {
                     method: 'POST',
-                    body: formData,
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-WP-Nonce': miKakeboConfig.restNonce,
+                    },
+                    body: JSON.stringify(payload),
                 });
                 const data = await res.json();
 
-                if (data.success) {
+                if (res.ok) {
                     if (monthFilter && /^\d{4}-\d{2}-\d{2}$/.test(submittedDate)) {
                         monthFilter.value = submittedDate.slice(0, 7);
                     }
@@ -230,12 +241,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         dateInput.value = getLocalDateString();
                     }
                     await loadEntries();
-                    setStatus('Entry saved.');
+                    setStatus(data?.message || 'Movimiento guardado.');
                 } else {
-                    setStatus(data.data?.message || 'Could not save the entry.', true);
+                    setStatus(data?.message || 'No se pudo guardar el movimiento.', true);
                 }
             } catch (err) {
-                setStatus('Network error while saving.', true);
+                setStatus('Error de red al guardar.', true);
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -251,35 +262,37 @@ document.addEventListener('DOMContentLoaded', () => {
             const goalInput = document.getElementById('kakebo-savings-goal');
             const reflectionInput = document.getElementById('kakebo-reflection-note');
 
-            const body = new URLSearchParams({
-                action: 'mi_kakebo_save_goal',
-                nonce: miKakeboConfig.nonce,
+            const payload = {
                 month: monthFilter ? monthFilter.value : '',
-                savings_goal: goalInput ? goalInput.value : '0',
+                savings_goal: Number(goalInput ? goalInput.value : 0),
                 reflection_note: reflectionInput ? reflectionInput.value : '',
-            });
+            };
 
             if (submitBtn) {
                 submitBtn.disabled = true;
             }
-            setStatus('Saving goal and reflection...');
+            setStatus('Guardando meta y reflexión...');
 
             try {
-                const res = await fetch(miKakeboConfig.ajaxUrl, {
+                const res = await fetch(`${miKakeboConfig.restUrl}/goal`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: body.toString(),
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-WP-Nonce': miKakeboConfig.restNonce,
+                    },
+                    body: JSON.stringify(payload),
                 });
                 const data = await res.json();
 
-                if (data.success) {
+                if (res.ok) {
                     await loadEntries();
-                    setStatus(data.data?.message || 'Goal and reflection saved.');
+                    setStatus(data?.message || 'Meta y reflexión guardadas.');
                 } else {
-                    setStatus(data.data?.message || 'Could not save the goal.', true);
+                    setStatus(data?.message || 'No se pudo guardar la meta.', true);
                 }
             } catch (err) {
-                setStatus('Network error while saving goal and reflection.', true);
+                setStatus('Error de red al guardar meta y reflexión.', true);
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -295,35 +308,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const entryId = btn.dataset.id;
-
-            const body = new URLSearchParams({
-                action: 'mi_kakebo_delete_entry',
-                nonce: miKakeboConfig.nonce,
-                entry_id: entryId,
-            });
-
+            const entryId = Number(btn.dataset.id);
             btn.disabled = true;
-            setStatus('Deleting entry...');
+            setStatus('Eliminando movimiento...');
 
             try {
-                const res = await fetch(miKakeboConfig.ajaxUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: body.toString(),
+                const res = await fetch(`${miKakeboConfig.restUrl}/entries/${entryId}`, {
+                    method: 'DELETE',
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-WP-Nonce': miKakeboConfig.restNonce,
+                    },
                 });
                 const data = await res.json();
 
-                if (data.success) {
+                if (res.ok) {
                     await loadEntries();
-                    setStatus('Entry deleted.');
+                    setStatus(data?.message || 'Movimiento eliminado.');
                 } else {
                     btn.disabled = false;
-                    setStatus(data.data?.message || 'Could not delete the entry.', true);
+                    setStatus(data?.message || 'No se pudo eliminar.', true);
                 }
             } catch (err) {
                 btn.disabled = false;
-                setStatus('Network error while deleting.', true);
+                setStatus('Error de red al eliminar.', true);
             }
         });
     }
