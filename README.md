@@ -136,12 +136,12 @@ mi-kakebo/
 │   ├── css/
 │   │   └── kakebo.css        # Frontend styles
 │   └── js/
-│       └── kakebo.js         # Frontend AJAX logic
+│       └── kakebo.js         # Frontend REST logic
 ├── includes/
 │   └── db.php                # Database table creation
 ├── public/
 │   └── kakebo-view.php       # Shortcode view template
-├── mi-kakebo.php             # Main plugin file, shortcode, AJAX handlers
+├── mi-kakebo.php             # Main plugin file, shortcode, REST endpoints
 ├── LICENSE
 └── README.md
 ```
