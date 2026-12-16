@@ -115,23 +115,18 @@ A unique key on (`user_id`, `month_key`) guarantees a single goal per user and m
 
 ### Endpoints
 
-The month view (entries, summary, category totals, goal, and reflection) is
-served by a REST endpoint:
+The frontend talks to the plugin through the WordPress REST API under the
+`mi-kakebo/v1` namespace:
 
-| Route                       | Method | Purpose                                        |
-| --------------------------- | ------ | ---------------------------------------------- |
-| `mi-kakebo/v1/entries`      | GET    | Entries and totals for a `month` (`YYYY-MM`)   |
+| Route                        | Method | Purpose                                      |
+| ---------------------------- | ------ | -------------------------------------------- |
+| `mi-kakebo/v1/entries`       | GET    | Entries and totals for a `month` (`YYYY-MM`) |
+| `mi-kakebo/v1/entries`       | POST   | Create a new income or expense               |
+| `mi-kakebo/v1/entries/{id}`  | DELETE | Delete one of the user's entries             |
+| `mi-kakebo/v1/goal`          | POST   | Save the monthly savings goal and note       |
 
-Writes still go through `admin-ajax.php`:
-
-| Action                    | Purpose                                |
-| ------------------------- | -------------------------------------- |
-| `mi_kakebo_add_entry`     | Create a new income or expense         |
-| `mi_kakebo_get_entries`   | List entries and monthly summary       |
-| `mi_kakebo_delete_entry`  | Delete one of the user's entries       |
-| `mi_kakebo_save_goal`     | Save the monthly savings goal and note |
-
-All requests are protected with a WordPress nonce and require an authenticated user.
+All requests require an authenticated user, are protected with the
+`X-WP-Nonce` header, and are scoped to the current user's `user_id`.
 
 ## Project Structure
 
@@ -153,9 +148,9 @@ mi-kakebo/
 
 ## Security
 
-- AJAX requests are validated with `check_ajax_referer()`.
-- The REST endpoint uses a permission callback and the `X-WP-Nonce` header.
-- Input is sanitized before use.
+- All routes use a permission callback that requires a logged-in user.
+- Requests are protected with the `X-WP-Nonce` REST nonce.
+- Input is sanitized and validated by the REST argument schema.
 - Database queries use `$wpdb->prepare()`.
 - Every read, write, and delete is scoped to the current user's `user_id`.
 

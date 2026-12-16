@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (submitBtn) {
                 submitBtn.disabled = true;
             }
-            setStatus('Guardando movimiento...');
+            setStatus('Saving entry...');
 
             try {
                 const res = await fetch(`${miKakeboConfig.restUrl}/entries`, {
@@ -241,12 +241,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         dateInput.value = getLocalDateString();
                     }
                     await loadEntries();
-                    setStatus(data?.message || 'Movimiento guardado.');
+                    setStatus(data?.message || 'Entry saved.');
                 } else {
-                    setStatus(data?.message || 'No se pudo guardar el movimiento.', true);
+                    setStatus(data?.message || 'Could not save the entry.', true);
                 }
             } catch (err) {
-                setStatus('Error de red al guardar.', true);
+                setStatus('Network error while saving.', true);
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (submitBtn) {
                 submitBtn.disabled = true;
             }
-            setStatus('Guardando meta y reflexión...');
+            setStatus('Saving goal and reflection...');
 
             try {
                 const res = await fetch(`${miKakeboConfig.restUrl}/goal`, {
@@ -287,12 +287,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (res.ok) {
                     await loadEntries();
-                    setStatus(data?.message || 'Meta y reflexión guardadas.');
+                    setStatus(data?.message || 'Goal and reflection saved.');
                 } else {
-                    setStatus(data?.message || 'No se pudo guardar la meta.', true);
+                    setStatus(data?.message || 'Could not save the goal.', true);
                 }
             } catch (err) {
-                setStatus('Error de red al guardar meta y reflexión.', true);
+                setStatus('Network error while saving goal and reflection.', true);
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const entryId = Number(btn.dataset.id);
             btn.disabled = true;
-            setStatus('Eliminando movimiento...');
+            setStatus('Deleting entry...');
 
             try {
                 const res = await fetch(`${miKakeboConfig.restUrl}/entries/${entryId}`, {
@@ -324,14 +324,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (res.ok) {
                     await loadEntries();
-                    setStatus(data?.message || 'Movimiento eliminado.');
+                    setStatus(data?.message || 'Entry deleted.');
                 } else {
                     btn.disabled = false;
-                    setStatus(data?.message || 'No se pudo eliminar.', true);
+                    setStatus(data?.message || 'Could not delete the entry.', true);
                 }
             } catch (err) {
                 btn.disabled = false;
-                setStatus('Error de red al eliminar.', true);
+                setStatus('Network error while deleting.', true);
             }
         });
     }
